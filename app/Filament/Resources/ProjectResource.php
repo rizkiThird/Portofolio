@@ -74,6 +74,7 @@ class ProjectResource extends Resource
                 Forms\Components\Section::make('Media & Visual')
                     ->schema([
                         Forms\Components\FileUpload::make('thumbnail')
+                        ->disk('public')
                             ->label('Gambar Utama (Thumbnail)')
                             ->image()
                             ->directory('projects/thumbnails')
@@ -82,6 +83,7 @@ class ProjectResource extends Resource
                         Forms\Components\FileUpload::make('gallery')
                             ->label('Galeri Tambahan (Opsional)')
                             ->image()
+                            ->disk('public')
                             ->multiple()
                             ->reorderable()
                             ->directory('projects/gallery'),
@@ -134,7 +136,8 @@ class ProjectResource extends Resource
             ->defaultSort('sort_order', 'asc')
             ->columns([
                 Tables\Columns\ImageColumn::make('thumbnail')
-                    ->label('Cover'),
+                    ->label('Cover')
+                    ->disk('public'),
 
                 Tables\Columns\TextColumn::make('title')
                     ->label('Judul')
