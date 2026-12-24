@@ -4,6 +4,7 @@ use App\Models\JourneyPhoto;
 use App\Models\Profile;
 use App\Models\Project;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 // Halaman Depan (dibatasi maksimal 3 per kategori biar ringkas)
 Route::get('/', function () {
@@ -58,3 +59,14 @@ Route::get('/projects', function () {
 
     return view('projects', compact('webProjects', 'designProjects'));
 })->name('projects.index');
+
+
+Route::get('/storage/{path}', function (string $path) {
+    $disk = Storage::disk('public');
+
+    if (! $disk->exists($path)) {
+        abort(404);
+    }
+
+    return response()->file($disk->path($path));
+})->where('path', '.*');
