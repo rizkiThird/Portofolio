@@ -129,7 +129,8 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                     @forelse($webProjects as $project)
-                        <article class="group bg-cabinSoft/65 backdrop-blur-sm rounded-2xl border border-paper/15 overflow-hidden hover:border-brass/60 hover:-translate-y-1 transition-all duration-300 flex flex-col shadow-xl">
+                        <article @click="openModal({{ Js::from($project) }})"
+                                 class="cursor-pointer group bg-cabinSoft/65 backdrop-blur-sm rounded-2xl border border-paper/15 overflow-hidden hover:border-brass/60 hover:-translate-y-1 transition-all duration-300 flex flex-col shadow-xl">
                             <div class="relative aspect-[16/10] overflow-hidden bg-cabin">
                                 <img src="{{ Storage::disk('s3')->url($project->thumbnail) }}"
                                      alt="{{ $project->title }}"
@@ -167,7 +168,7 @@
                                         </button>
 
                                         @if($project->live_url)
-                                            <a href="{{ $project->live_url }}" target="_blank"
+                                            <a href="{{ $project->live_url }}" target="_blank" @click.stop
                                                class="bg-paper text-cabinDark text-[11px] font-semibold px-3.5 py-1.5 rounded-full hover:bg-seat hover:text-white transition">
                                                 Demo ↗
                                             </a>
