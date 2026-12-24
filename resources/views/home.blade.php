@@ -402,7 +402,8 @@
                                 <span class="font-mono text-sm font-bold text-paper leading-tight">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                             </div>
 
-                            <article class="bg-cabinDark/75 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-paper/15 overflow-hidden hover:border-brass/60 transition-all duration-300 shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+                            <article @click="openModal({{ Js::from($project) }})"
+                                     class="cursor-pointer bg-cabinDark/75 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-paper/15 overflow-hidden hover:border-brass/60 transition-all duration-300 shadow-2xl grid grid-cols-1 lg:grid-cols-12">
                                 <div class="lg:col-span-6 relative aspect-[16/10] lg:aspect-auto lg:min-h-[300px] overflow-hidden bg-cabin">
                                     <img src="{{ Storage::disk('s3')->url($project->thumbnail) }}"
                                          alt="{{ $project->title }}"
@@ -453,13 +454,13 @@
 
                                         <div class="flex items-center gap-2">
                                             @if($project->repo_url)
-                                                <a href="{{ $project->repo_url }}" target="_blank"
+                                                <a href="{{ $project->repo_url }}" target="_blank" @click.stop
                                                    class="px-3.5 py-2 rounded-full border border-paper/20 text-paper text-xs font-semibold hover:border-brass transition">
                                                     Repo ↗
                                                 </a>
                                             @endif
                                             @if($project->live_url)
-                                                <a href="{{ $project->live_url }}" target="_blank"
+                                                <a href="{{ $project->live_url }}" target="_blank" @click.stop
                                                    class="inline-flex items-center gap-1.5 bg-paper text-cabinDark text-xs font-semibold px-4 py-2 rounded-full hover:bg-seat hover:text-white transition">
                                                     Live Demo ↗
                                                 </a>
