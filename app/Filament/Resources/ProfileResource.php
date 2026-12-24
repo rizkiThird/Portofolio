@@ -26,6 +26,7 @@ class ProfileResource extends Resource
         ->schema([
             Forms\Components\FileUpload::make('photo')
                 ->label('Foto Profil (PASSENGER_01)')
+                ->disk('s3')
                 ->image()
                 ->directory('profile')
                 ->visibility('public')
@@ -40,6 +41,7 @@ public static function table(Table $table): Table
         ->columns([
             Tables\Columns\ImageColumn::make('photo')
                 ->label('Foto Profil')
+                ->disk('s3')
                 ->height(80),
 
             Tables\Columns\TextColumn::make('updated_at')

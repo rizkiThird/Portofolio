@@ -96,7 +96,7 @@
         <div class="absolute inset-0 z-0 flex items-center opacity-90 overflow-hidden">
             @php
                 $slides = $journeyPhotos->count() > 0
-                    ? $journeyPhotos->map(fn ($item) => Storage::url($item->image))
+                    ? $journeyPhotos->map(fn ($item) => Storage::disk('s3')->url($item->image))
                     : collect([
                         'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
                         'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
@@ -225,7 +225,7 @@
 
                     <div class="relative bg-cabinSoft border border-brass/30 p-2.5 sm:p-3 rounded-3xl shadow-2xl -rotate-2 group-hover:rotate-0 transition-transform duration-500">
                         <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-cabin">
-                            <img src="{{ $profile?->photo ? Storage::url($profile->photo) : asset('images/me.jpg') }}"
+                            <img src="{{ $profile?->photo ? Storage::disk('s3')->url($profile->photo) : asset('images/me.jpg') }}"
                               onerror="this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80'"
                               alt="Foto Profil"
                               loading="lazy"
@@ -294,7 +294,7 @@
                             <div class="w-[220px] sm:w-[260px] md:w-[320px] flex-shrink-0 bg-cabinSoft/70 border border-paper/10 rounded-2xl p-2 sm:p-2.5">
                                 <div class="aspect-[16/10] rounded-xl overflow-hidden bg-cabin">
                                     @if($item->thumbnail)
-                                        <img src="{{ Storage::url($item->thumbnail) }}"
+                                        <img src="{{ Storage::disk('s3')->url($item->thumbnail) }}"
                                              alt="{{ $item->title }}"
                                              loading="lazy"
                                              decoding="async"
@@ -381,7 +381,7 @@
 
                             <article class="bg-cabinDark/75 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-paper/15 overflow-hidden hover:border-brass/60 transition-all duration-300 shadow-2xl grid grid-cols-1 lg:grid-cols-12">
                                 <div class="lg:col-span-6 relative aspect-[16/10] lg:aspect-auto lg:min-h-[300px] overflow-hidden bg-cabin">
-                                    <img src="{{ Storage::url($project->thumbnail) }}"
+                                    <img src="{{ Storage::disk('s3')->url($project->thumbnail) }}"
                                          alt="{{ $project->title }}"
                                          loading="lazy"
                                          decoding="async"
@@ -475,7 +475,7 @@
                             <article @click="activeModal = {{ Js::from($project) }}"
                                      class="cursor-pointer bg-cabinDark/75 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-paper/15 overflow-hidden hover:border-seat/60 transition-all duration-300 shadow-2xl grid grid-cols-1 md:grid-cols-12">
                                 <div class="md:col-span-5 aspect-square md:aspect-[4/3] overflow-hidden bg-cabin">
-                                    <img src="{{ Storage::url($project->thumbnail) }}"
+                                    <img src="{{ Storage::disk('s3')->url($project->thumbnail) }}"
                                          alt="{{ $project->title }}"
                                          loading="lazy"
                                          decoding="async"
@@ -607,7 +607,7 @@
         <div @click.outside="activeModal = null"
              class="bg-cabinSoft w-full max-w-3xl max-h-[90svh] overflow-y-auto rounded-2xl sm:rounded-3xl border border-paper/20 shadow-2xl text-paper">
             <div class="relative bg-cabinDark">
-                <img :src="activeModal ? '/storage/' + activeModal.thumbnail : ''"
+                <img :src="activeModal ? '{{ rtrim(config('filesystems.disks.s3.url'), '/') }}/' + activeModal.thumbnail : ''"
                      decoding="async"
                      class="w-full max-h-[320px] sm:max-h-[420px] object-contain mx-auto">
                 <button @click="activeModal = null"

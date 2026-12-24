@@ -108,7 +108,7 @@
                     @forelse($webProjects as $project)
                         <article class="group bg-cabinSoft/65 backdrop-blur-sm rounded-2xl border border-paper/15 overflow-hidden hover:border-brass/60 hover:-translate-y-1 transition-all duration-300 flex flex-col shadow-xl">
                             <div class="relative aspect-[16/10] overflow-hidden bg-cabin">
-                                <img src="{{ Storage::url($project->thumbnail) }}"
+                                <img src="{{ Storage::disk('s3')->url($project->thumbnail) }}"
                                      alt="{{ $project->title }}"
                                      loading="lazy"
                                      decoding="async"
@@ -172,7 +172,7 @@
                         <article @click="activeModal = {{ Js::from($project) }}"
                                  class="group cursor-pointer bg-cabinSoft/65 backdrop-blur-sm rounded-2xl border border-paper/15 p-2.5 sm:p-3 hover:border-seat/60 hover:-translate-y-1 transition-all duration-300 shadow-xl">
                             <div class="relative aspect-square rounded-xl overflow-hidden bg-cabin">
-                                <img src="{{ Storage::url($project->thumbnail) }}"
+                                <img src="{{ Storage::disk('s3')->url($project->thumbnail) }}"
                                      alt="{{ $project->title }}"
                                      loading="lazy"
                                      decoding="async"
@@ -210,7 +210,7 @@
         <div @click.outside="activeModal = null"
              class="bg-cabinSoft w-full max-w-3xl max-h-[90svh] overflow-y-auto rounded-2xl sm:rounded-3xl border border-paper/20 shadow-2xl text-paper">
             <div class="relative bg-cabinDark">
-                <img :src="activeModal ? '/storage/' + activeModal.thumbnail : ''"
+                <img :src="activeModal ? '{{ rtrim(config('filesystems.disks.s3.url'), '/') }}/' + activeModal.thumbnail : ''"
                      decoding="async"
                      class="w-full max-h-[320px] sm:max-h-[420px] object-contain mx-auto">
                 <button @click="activeModal = null"

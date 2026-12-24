@@ -30,6 +30,7 @@ class JourneyPhotoResource extends Resource
 
             Forms\Components\FileUpload::make('image')
                 ->label('Poto')
+                ->disk('s3')
                 ->image()
                 ->directory('journey-photos')
                 ->visibility('public')
@@ -48,6 +49,7 @@ public static function table(Table $table): Table
         ->columns([
             Tables\Columns\ImageColumn::make('image')
                 ->label('Foto')
+                ->disk('s3')
                 ->height(60),
 
             Tables\Columns\TextColumn::make('title')
