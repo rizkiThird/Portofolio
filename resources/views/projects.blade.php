@@ -47,6 +47,29 @@
       x-data="{
           tab: 'all',
           activeModal: null,
+          activeImageIndex: 0,
+          s3Base: '{{ rtrim(config('filesystems.disks.s3.url'), '/') }}/',
+          openModal(project) {
+              this.activeModal = project;
+              this.activeImageIndex = 0;
+          },
+          get modalImages() {
+              if (!this.activeModal) return [];
+              const imgs = [];
+              if (this.activeModal.thumbnail) imgs.push(this.activeModal.thumbnail);
+              if (Array.isArray(this.activeModal.gallery)) {
+                  imgs.push(...this.activeModal.gallery.filter(Boolean));
+              }
+              return imgs;
+          },
+          prevImage() {
+              const total = this.modalImages.length;
+              if (total > 1) this.activeImageIndex = (this.activeImageIndex - 1 + total) % total;
+          },
+          nextImage() {
+              const total = this.modalImages.length;
+              if (total > 1) this.activeImageIndex = (this.activeImageIndex + 1) % total;
+          }
       }">
 
     <header class="sticky top-0 z-30 bg-cabinDark/85 backdrop-blur-sm border-b border-paper/10">
@@ -138,7 +161,7 @@
 
                                 <div class="mt-auto pt-4">
                                     <div class="border-t border-dashed border-paper/15 pt-3.5 flex items-center justify-between gap-2">
-                                        <button @click="activeModal = {{ Js::from($project) }}"
+                                        <button @click="openModal({{ Js::from($project) }})"
                                                 class="text-[11px] font-mono uppercase tracking-wider font-bold text-brass hover:text-seat transition">
                                             [ Case Study ]
                                         </button>
@@ -169,7 +192,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                     @forelse($designProjects as $project)
-                        <article @click="activeModal = {{ Js::from($project) }}"
+                        <article @click="openModal({{ Js::from($project) }})"
                                  class="group cursor-pointer bg-cabinSoft/65 backdrop-blur-sm rounded-2xl border border-paper/15 p-2.5 sm:p-3 hover:border-seat/60 hover:-translate-y-1 transition-all duration-300 shadow-xl">
                             <div class="relative aspect-square rounded-xl overflow-hidden bg-cabin">
                                 <img src="{{ Storage::disk('s3')->url($project->thumbnail) }}"
@@ -206,19 +229,52 @@
 
     <div x-show="activeModal" x-cloak
          class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm"
-         @keydown.escape.window="activeModal = null">
+         @keydown.escape.window="activeModal = null"
+         @keydown.arrow-left.window="if (activeModal) prevImage()"
+         @keydown.arrow-right.window="if (activeModal) nextImage()">
         <div @click.outside="activeModal = null"
              class="bg-cabinSoft w-full max-w-3xl max-h-[90svh] overflow-y-auto rounded-2xl sm:rounded-3xl border border-paper/20 shadow-2xl text-paper">
             <div class="relative bg-cabinDark">
-                <img :src="activeModal ? '{{ rtrim(config('filesystems.disks.s3.url'), '/') }}/' + activeModal.thumbnail : ''"
+                <img :src="modalImages.length ? s3Base + modalImages[activeImageIndex] : ''"
+                     :alt="activeModal?.title || 'Preview'"
                      decoding="async"
                      class="w-full max-h-[320px] sm:max-h-[420px] object-contain mx-auto">
+
                 <button @click="activeModal = null"
                         aria-label="Tutup"
                         class="absolute top-3 right-3 sm:top-4 sm:right-4 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-cabinDark/85 text-paper hover:bg-seat transition flex items-center justify-center text-base sm:text-lg border border-paper/20">
                     ✕
                 </button>
+
+                <template x-if="modalImages.length > 1">
+                    <div>
+                        <button @click.stop="prevImage()"
+                                aria-label="Gambar sebelumnya"
+                                class="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-cabinDark/85 text-paper hover:bg-seat transition flex items-center justify-center border border-paper/20 text-lg">
+                            ‹
+                        </button>
+                        <button @click.stop="nextImage()"
+                                aria-label="Gambar berikutnya"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-cabinDark/85 text-paper hover:bg-seat transition flex items-center justify-center border border-paper/20 text-lg">
+                            ›
+                        </button>
+                        <span class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-cabinDark/85 border border-paper/20 font-mono text-[10px] px-3 py-1 rounded-full text-paper/90"
+                              x-text="(activeImageIndex + 1) + ' / ' + modalImages.length"></span>
+                    </div>
+                </template>
             </div>
+
+            <template x-if="modalImages.length > 1">
+                <div class="bg-cabinDark/70 border-b border-paper/10 px-4 py-3 flex gap-2 overflow-x-auto">
+                    <template x-for="(img, idx) in modalImages" :key="idx">
+                        <button @click="activeImageIndex = idx"
+                                :class="activeImageIndex === idx ? 'border-seat ring-1 ring-seat opacity-100' : 'border-paper/15 opacity-60 hover:opacity-100'"
+                                class="relative h-14 w-20 sm:h-16 sm:w-24 flex-shrink-0 rounded-lg overflow-hidden border transition">
+                            <img :src="s3Base + img" class="w-full h-full object-cover" loading="lazy" decoding="async">
+                        </button>
+                    </template>
+                </div>
+            </template>
 
             <div class="p-5 sm:p-6 md:p-8" x-show="activeModal">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
